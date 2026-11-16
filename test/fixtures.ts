@@ -74,8 +74,45 @@ export const CATALOGUE: Catalogue = {
       ],
     }),
     endpoint({ path: '/v1/youtube/videos', method: 'POST', available: false, description: 'Batch videos.' }),
+    endpoint({
+      path: '/v1/hackernews/search',
+      group: 'Search',
+      label: 'Search',
+      description: 'Search Hacker News stories and comments.',
+      paginates: true,
+      params: [{ name: 'query', required: true, type: 'string' }],
+    }),
+    endpoint({
+      path: '/v1/googletrends/interest-over-time',
+      group: 'Interest Over Time',
+      label: 'Interest Over Time',
+      description: 'Search interest for up to five terms over time.',
+      params: [{ name: 'terms', required: true, type: 'string' }],
+    }),
   ],
 };
+
+/**
+ * A beta endpoint's page: the source's own structure under our conventions,
+ * its rows under their own name rather than `items`.
+ */
+export function conventionsEnvelope(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    success: true,
+    platform: 'hackernews',
+    endpoint: '/v1/hackernews/search',
+    schema_version: '2',
+    data: {
+      query: 'rust',
+      hits: Array.from({ length: 12 }, (_, i) => ({ id: String(i), title: `Story ${i}`, points: i * 3 })),
+    },
+    pagination: { next_cursor: 'sf1.Mg', has_more: true, page_size: 12 },
+    credits_used: 20,
+    credits_remaining: 980,
+    request_id: 'req_000000000009',
+    ...overrides,
+  };
+}
 
 export function postsEnvelope(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {

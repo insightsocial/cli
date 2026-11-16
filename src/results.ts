@@ -1,8 +1,9 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 
-import type { CallEnvelope } from './api.js';
+import { isRecord, type CallEnvelope } from './api.js';
 import { configHome } from './config.js';
+import { rowsKey } from './shape.js';
 
 /**
  * What lands on disk: the response envelope exactly as the API sent it, plus
@@ -83,11 +84,19 @@ export async function latestResult(dir: string, endpoint?: string): Promise<stri
   return best?.file;
 }
 
-export function itemCount(envelope: { data?: unknown }): number | undefined {
-  const data = envelope.data as { items?: unknown } | unknown[] | undefined;
+/**
+ * Rows on this page. A beta endpoint names its own list (`data.hits`); on a
+ * page (the envelope has `pagination`) a lone array is that list, empty or not.
+ */
+export function itemCount(envelope: { data?: unknown; pagination?: unknown }): number | undefined {
+  const data = envelope.data;
   if (Array.isArray(data)) return data.length;
-  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
-    return ((data as { items: unknown[] }).items).length;
+  if (!isRecord(data)) return undefined;
+  const key = rowsKey(data);
+  if (key) return (data[key] as unknown[]).length;
+  if (envelope.pagination) {
+    const arrays = Object.values(data).filter(Array.isArray);
+    if (arrays.length === 1) return arrays[0]!.length;
   }
   return undefined;
 }

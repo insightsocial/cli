@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { InsightSocialClient } from '../src/api.js';
 import { createServer } from '../src/mcp.js';
-import { CATALOGUE, fakeFetch, postsEnvelope } from './fixtures.js';
+import { CATALOGUE, conventionsEnvelope, fakeFetch, postsEnvelope } from './fixtures.js';
 
 async function connect(apiKey: string | undefined, routes: Parameters<typeof fakeFetch>[0]) {
   const fetch = fakeFetch({ '/v1/endpoints': () => ({ body: { success: true, ...CATALOGUE } }), ...routes });
@@ -67,6 +67,22 @@ describe('MCP server', () => {
     expect(search.body.endpoints[0]).toMatchObject({ path: '/v1/tiktok/user/followers', required: ['handle|user_id'] });
     const describe = await call('describe_endpoint', { path: 'yt/channel' });
     expect(describe.body.params.map((p: { name: string }) => p.name)).toEqual(['handle', 'contact_email']);
+  });
+
+  it('filters search by a platform beyond social', async () => {
+    const { call } = await connect(undefined, {});
+    const search = await call('search_endpoints', { platform: 'hackernews' });
+    expect(search.isError).toBe(false);
+    expect(search.body.endpoints.map((e: { path: string }) => e.path)).toEqual(['/v1/hackernews/search']);
+  });
+
+  it('trims and pages a beta response, whose rows are not under items', async () => {
+    const { call } = await connect('isk_live_test', { '/v1/hackernews/search': () => ({ body: conventionsEnvelope() }) });
+    const res = await call('call_endpoint', { path: '/v1/hackernews/search', params: { query: 'rust' }, max_items: 2 });
+    expect(res.isError).toBe(false);
+    expect(res.body.items).toBe(12);
+    expect(res.body.data.hits).toHaveLength(3);
+    expect(res.body.pagination.next_call).toEqual({ path: '/v1/hackernews/search', params: { query: 'rust', cursor: 'sf1.Mg' } });
   });
 
   it('refuses to call without a key, and catches bad inputs before any request', async () => {

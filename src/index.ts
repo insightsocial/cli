@@ -98,7 +98,7 @@ async function verifyAndSave(key: string): Promise<void> {
 const program = new Command();
 program
   .name('insightsocial')
-  .description(`Live social data from ${PLATFORMS.length} platforms through one API key. Docs: ${DOCS_URL}`)
+  .description(`Live public data from ${PLATFORMS.length} platforms through one API key. Docs: ${DOCS_URL}`)
   .version(VERSION)
   .addOption(new Option('--api-key <key>', `API key (default: $${API_KEY_ENV}, then ~/.insightsocial/config.json)`));
 

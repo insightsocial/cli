@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { normalizePath } from '../src/api.js';
-import { findEndpoint, nextPageParams, normalizeParams, requiredParams, searchEndpoints, suggestPaths, validateParams } from '../src/catalogue.js';
+import { findEndpoint, nextPageParams, normalizeParams, requiredParams, resolvePlatform, searchEndpoints, suggestPaths, validateParams } from '../src/catalogue.js';
+import { PLATFORMS } from '../src/constants.js';
 import { CATALOGUE } from './fixtures.js';
 
 const get = (path: string) => findEndpoint(CATALOGUE, path)!;
@@ -42,6 +43,11 @@ describe('searchEndpoints', () => {
     const hits = searchEndpoints(catalogue, 'tiktok shop products');
     expect(hits[0]?.endpoint.path).toBe('/v1/tiktokshop/products');
     expect(hits.every((h) => h.endpoint.platform === 'tiktokshop')).toBe(true);
+  });
+  it('reads the names of the platforms beyond social as their ids', () => {
+    expect(searchEndpoints(CATALOGUE, 'google trends interest')[0]?.endpoint.path).toBe('/v1/googletrends/interest-over-time');
+    expect(searchEndpoints(CATALOGUE, 'hacker news search').every((h) => h.endpoint.platform === 'hackernews')).toBe(true);
+    expect(findEndpoint(CATALOGUE, 'hn/search')?.path).toBe('/v1/hackernews/search');
   });
   it('lists a platform when there are no other words', () => {
     expect(searchEndpoints(CATALOGUE, '', { platform: 'linkedin' }).map((h) => h.endpoint.path)).toEqual(['/v1/linkedin/search/companies']);
@@ -102,5 +108,33 @@ describe('nextPageParams', () => {
   });
   it('is undefined on the last page', () => {
     expect(nextPageParams(get('/v1/tiktok/profile/videos'), {}, { next_cursor: 'v2c.abc', has_more: false })).toBeUndefined();
+  });
+});
+
+describe('resolvePlatform', () => {
+  it.each([
+    ['github', 'github'],
+    ['gh', 'github'],
+    ['Hacker News', 'hackernews'],
+    ['hugging face', 'huggingface'],
+    ['yahoo finance', 'yahoofinance'],
+    ['google news', 'googlenews'],
+    ['Google Trends', 'googletrends'],
+    ['app store', 'appleappstore'],
+    ['Apple App Store', 'appleappstore'],
+    ['dev.to', 'devto'],
+    ['ko-fi', 'kofi'],
+    ['lnk.bio', 'lnkbio'],
+    ['stan store', 'stanstore'],
+    ['google', 'google'],
+  ])('%s', (input, expected) => expect(resolvePlatform(input)).toBe(expected));
+
+  it('knows the 61 public platforms and none of the hidden ones', () => {
+    expect(PLATFORMS).toHaveLength(61);
+    expect(new Set(PLATFORMS).size).toBe(61);
+    // `web` (any URL) was withdrawn before launch.
+    for (const word of ['facebook', 'instagram', 'threads', 'ig', 'insta', 'fb', 'meta', 'web']) {
+      expect(resolvePlatform(word), word).toBeUndefined();
+    }
   });
 });

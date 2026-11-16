@@ -31,19 +31,37 @@ export async function shape(value: unknown, options: ShapeOptions): Promise<unkn
 
 /**
  * Where the rows are. Our list endpoints put them at `data.items`; some return
- * `data` as an array; a bare array (e.g. a jq result) is its own list.
+ * `data` as an array; a bare array (e.g. a jq result) is its own list. A beta
+ * endpoint keeps the source's own structure, so its rows sit under their own
+ * name (`data.hits`, `data.reviews`): see rowsKey.
  */
 function applyToItems(value: unknown, fn: (items: unknown[]) => unknown[]): unknown {
   if (Array.isArray(value)) return fn(value);
   if (!isRecord(value)) return value;
-  if (Array.isArray(value.items)) return { ...value, items: fn(value.items) };
+  const key = rowsKey(value);
+  if (key) return { ...value, [key]: fn(value[key] as unknown[]) };
   if (isRecord(value.data)) {
     const data = value.data;
-    if (Array.isArray(data.items)) return { ...value, data: { ...data, items: fn(data.items) } };
+    const dataKey = rowsKey(data);
+    if (dataKey) return { ...value, data: { ...data, [dataKey]: fn(data[dataKey] as unknown[]) } };
     return value;
   }
   if (Array.isArray(value.data)) return { ...value, data: fn(value.data) };
   return value;
+}
+
+/**
+ * The key holding an object's rows: `items`, or else its only non-empty array
+ * of objects (`hits` beside `query`). Two such arrays, or none, and there is
+ * no telling which is the list, so nothing is trimmed.
+ */
+export function rowsKey(value: Record<string, unknown>): string | undefined {
+  if (Array.isArray(value.items)) return 'items';
+  const lists = Object.keys(value).filter((k) => {
+    const v = value[k];
+    return Array.isArray(v) && v.length > 0 && v.every(isRecord);
+  });
+  return lists.length === 1 ? lists[0] : undefined;
 }
 
 export function capItems(value: unknown, max: number): unknown {

@@ -22,7 +22,7 @@ import { JqError, shape, summarize } from './shape.js';
 const MAX_TOOL_CHARS = 24_000;
 const DEFAULT_MAX_ITEMS = 10;
 
-export const INSTRUCTIONS = `InsightSocial: live public data from TikTok, LinkedIn, YouTube, X/Twitter, Reddit, Pinterest, Bluesky, Truth Social, Snapchat, Telegram, Twitch, Kick, Rumble, Kwai, Douyin, Xiaohongshu (RedNote), Weibo, Zhihu, Quora, Substack, Nextdoor and TikTok Shop through one API key.
+export const INSTRUCTIONS = `InsightSocial: live public data from ${PLATFORMS.length} platforms through one API key. Social: TikTok, LinkedIn, YouTube, X/Twitter, Reddit, Pinterest, Bluesky, Truth Social, Snapchat, Telegram, Twitch, Kick, Rumble, Kwai, Douyin, Xiaohongshu (RedNote), Weibo, Zhihu, Quora, Substack, Nextdoor, TikTok Shop, Mastodon, Lemmy and Discord. Beyond social: GitHub, Hacker News, Product Hunt, Stack Overflow, Hugging Face, npm, DEV (dev.to), Medium, Wikipedia, Fandom, Google News, Google Trends, the Google Ads library, Yahoo Finance, Polymarket, Amazon, Shopify stores, the Apple App Store, Steam, Yelp, Spotify, Apple Music, SoundCloud, Deezer, Vimeo, Dailymotion, Flickr, Behance, Dribbble, Letterboxd, MyAnimeList, Gumroad, Ko-fi, Stan Store, Linktree and lnk.bio.
 
 Workflow:
 1. search_endpoints to find the endpoint (free). Paths look like /v1/tiktok/profile.
@@ -32,6 +32,7 @@ Workflow:
 
 Paging: when a response has pagination.has_more, call the same path again with the next_call params returned. Each page is charged.
 Responses follow schema 2. A path listed in "unavailable" (e.g. items[].post.engagement.views) could not be filled by this response: its null means unknown, not zero.
+Beta endpoints (all of Mastodon, Lemmy, Discord and the platforms beyond social, and some routes on the others) return the source's own structure under our conventions (snake_case keys, string ids, ISO times) instead of post/profile/comment entities, and a list sits under its own name, such as data.hits or data.reviews. Read it with read_result summary before picking fields. They page the same way.
 Charging: every call that returns data is charged, a repeat of the same call included (often at full price again; a shared-cache hit costs 2). Keep and re-read results instead of repeating calls. The one free repeat is an idempotency replay: send the same idempotency_key when retrying a call that may already have succeeded.
 Free: dry_run=1 quotes on any endpoint (returns data.dry_run {credits_min, credits_max}), empty results, failed calls, get_credits and the catalogue. A new account also gets 10 free calls: a covered call returns free_call: true and credits_used: 0.
 Each call_endpoint result carries charge_reason (miss, shared_cache, replay, no_result, dry_run) and free_call, which say why it cost what it did.
@@ -93,7 +94,7 @@ export function createServer(deps: McpDeps): McpServer {
       description:
         'Find InsightSocial API endpoints by keywords and/or platform. Returns path, price in credits, required inputs and whether it paginates. Free.',
       inputSchema: {
-        query: z.string().optional().describe('Words such as "tiktok followers", "youtube comments", "linkedin company jobs".'),
+        query: z.string().optional().describe('Words such as "tiktok followers", "youtube comments", "linkedin company jobs", "github repositories".'),
         platform,
         limit: z.number().int().min(1).max(50).optional().describe('How many results (default 10).'),
       },

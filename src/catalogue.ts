@@ -19,6 +19,11 @@ const PLATFORM_ALIASES: Record<string, string> = {
   xhs: 'xiaohongshu',
   kuaishou: 'kwai',
   sina: 'weibo',
+  gh: 'github',
+  hn: 'hackernews',
+  hf: 'huggingface',
+  mal: 'myanimelist',
+  yahoo: 'yahoofinance',
 };
 
 /**
@@ -30,6 +35,21 @@ const PLATFORM_PHRASES: readonly [RegExp, string][] = [
   [/\btruth[\s_-]+social\b/g, 'truthsocial'],
   [/\bred[\s_-]+note\b/g, 'rednote'],
   [/\bxiao\s+hong\s+shu\b/g, 'xiaohongshu'],
+  [/\bhacker[\s_-]+news\b/g, 'hackernews'],
+  [/\bhugging[\s_-]+face\b/g, 'huggingface'],
+  [/\bproduct[\s_-]+hunt\b/g, 'producthunt'],
+  [/\bstack[\s_-]+overflow\b/g, 'stackoverflow'],
+  [/\byahoo[\s_-]+finance\b/g, 'yahoofinance'],
+  [/\bgoogle[\s_-]+news\b/g, 'googlenews'],
+  [/\bgoogle[\s_-]+trends?\b/g, 'googletrends'],
+  [/\bapple[\s_-]+music\b/g, 'applemusic'],
+  [/\b(?:apple[\s_-]+)?app[\s_-]*store\b/g, 'appleappstore'],
+  [/\bmy[\s_-]*anime[\s_-]*list\b/g, 'myanimelist'],
+  [/\bsound[\s_-]+cloud\b/g, 'soundcloud'],
+  [/\bdev\.to\b/g, 'devto'],
+  [/\bko[\s_-]fi\b/g, 'kofi'],
+  [/\blnk\.bio\b/g, 'lnkbio'],
+  [/\bstan[\s_.-]+store\b/g, 'stanstore'],
 ];
 
 function joinPlatformPhrases(text: string): string {
@@ -83,7 +103,7 @@ export function resolvePlatform(value: string | undefined): string | undefined {
 }
 
 /**
- * Keyword search over the catalogue. Deliberately simple and local: ~250
+ * Keyword search over the catalogue. Deliberately simple and local: ~950
  * endpoints fit in memory, and a ranking anyone can predict beats a clever one
  * an agent cannot reason about. Path words weigh most, then the label, then the
  * description.

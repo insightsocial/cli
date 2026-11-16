@@ -1,16 +1,25 @@
 # insightsocial
 
 The official CLI and MCP server for the [InsightSocial API](https://www.insightsocial.app/docs):
-live public data from **22 platforms** through one key: TikTok, LinkedIn, YouTube, X, Reddit,
-Pinterest, Bluesky, Truth Social, Snapchat, Telegram, Twitch, Kick,
-Rumble, Kwai, Douyin, Xiaohongshu (RedNote), Quora, TikTok Shop, Weibo, Zhihu, Substack and Nextdoor.
+live public data from **61 platforms** through one key.
 
-- **230+ endpoints**: profiles, public emails, posts, videos, comments, followers, likers, hashtags,
-  search, company pages, jobs, ads, transcripts, shop products and local business listings.
+- **Social**: TikTok, LinkedIn, YouTube, X, Reddit, Pinterest, Bluesky, Truth Social, Snapchat,
+  Telegram, Twitch, Kick, Rumble, Kwai, Douyin, Xiaohongshu (RedNote), Quora, TikTok Shop, Weibo,
+  Zhihu, Substack, Nextdoor, Mastodon, Lemmy and Discord.
+- **Beyond social** (beta): GitHub, Hacker News, Product Hunt, Stack Overflow, Hugging Face, npm,
+  DEV, Medium, Wikipedia, Fandom, Google News, Google Trends, the Google Ads library, Yahoo Finance,
+  Polymarket, Amazon, Shopify stores, the Apple App Store, Steam, Yelp, Spotify, Apple Music,
+  SoundCloud, Deezer, Vimeo, Dailymotion, Flickr, Behance, Dribbble, Letterboxd, MyAnimeList,
+  Gumroad, Ko-fi, Stan Store, Linktree and lnk.bio.
+- **930+ endpoints**: profiles, public emails, posts, videos, comments, followers, likers, hashtags,
+  search, company pages, jobs, ads, transcripts, shop products, local business listings, repositories,
+  app reviews, stock quotes, prediction markets and more.
 - **One schema across platforms**: a TikTok video and a YouTube video come back with the same fields
   (`post.url`, `post.kind`, `post.engagement.likes`, `post.language`), and `unavailable` lists any
   field a response could not fill. The CLI and MCP server ask for
-  [schema 2](https://www.insightsocial.app/docs/schema-2) on every call.
+  [schema 2](https://www.insightsocial.app/docs/schema-2) on every call. Beta endpoints keep the
+  source's own structure under the same conventions (snake_case keys, string ids, ISO times), with
+  their list under its own name (`data.hits`, `data.reviews`); `--fields` and `--max-items` find it.
 - **Priced per endpoint, charged per call.** Empty results, failed calls and idempotent replays are
   free.
 - **Built for agents.** Every result is saved in full, and you re-slice it locally with jq for free, so
@@ -23,6 +32,7 @@ npx -y insightsocial init              # sign in through your browser, install t
 npx -y insightsocial search tiktok followers
 npx -y insightsocial run /v1/tiktok/profile -p handle=natgeo
 npx -y insightsocial view --last --jq '.data.author | {username, followers}'
+npx -y insightsocial search hacker news comments
 ```
 
 `init` and `login` sign you in through your browser: they open the sign-in page and print a short
@@ -80,7 +90,7 @@ ChatGPT and other clients that support it sign in with OAuth; others send the ke
 | --- | --- |
 | `init [--yes] [--no-skills]` | Save a key, install the skill for detected agents, print or write the MCP config. |
 | `login [--api-key k] [--no-browser]` / `logout` | Sign in through your browser (or save a key you pass) / remove the key. |
-| `search <words> [--platform p]` | Find endpoints. Free. |
+| `search <words> [--platform p]` | Find endpoints. Free. A platform takes its id (`hackernews`) or its name (`"hacker news"`). |
 | `list [--platform p]` | Every endpoint with its price. Free. |
 | `describe <path>` | Inputs, example and price. Free. |
 | `run <path> -p name=value …` | Call an endpoint. Saves to `./.insightsocial/`. Options: `--input <json>`, `-i file`, `--idempotency-key`, `--fresh`, `--max-credits N`, `-o file`, `--json`, and the shaping flags below. |
