@@ -1,7 +1,9 @@
 # insightsocial
 
 The official CLI and MCP server for the [InsightSocial API](https://www.insightsocial.app/docs):
-live public data from **61 platforms** through one key.
+live public data from **106 platforms** through one key.
+
+[![insightsocial/cli MCP server](https://glama.ai/mcp/servers/insightsocial/cli/badges/score.svg)](https://glama.ai/mcp/servers/insightsocial/cli)
 
 - **Social**: TikTok, LinkedIn, YouTube, X, Reddit, Pinterest, Bluesky, Truth Social, Snapchat,
   Telegram, Twitch, Kick, Rumble, Kwai, Douyin, Xiaohongshu (RedNote), Quora, TikTok Shop, Weibo,
@@ -11,7 +13,7 @@ live public data from **61 platforms** through one key.
   Polymarket, Amazon, Shopify stores, the Apple App Store, Steam, Yelp, Spotify, Apple Music,
   SoundCloud, Deezer, Vimeo, Dailymotion, Flickr, Behance, Dribbble, Letterboxd, MyAnimeList,
   Gumroad, Ko-fi, Stan Store, Linktree and lnk.bio.
-- **930+ endpoints**: profiles, public emails, posts, videos, comments, followers, likers, hashtags,
+- **1,200+ endpoints**: profiles, public emails, posts, videos, comments, followers, likers, hashtags,
   search, company pages, jobs, ads, transcripts, shop products, local business listings, repositories,
   app reviews, stock quotes, prediction markets and more.
 - **One schema across platforms**: a TikTok video and a YouTube video come back with the same fields
@@ -52,6 +54,12 @@ accounts include free calls.
 This installs the skill and the MCP server together, from
 [insightsocial/skills](https://github.com/insightsocial/skills). Run `npx -y insightsocial login` once so
 the server can find your key.
+
+### Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/insightsocial/cli), where you can browse
+its tools, check its quality score and test it online in the
+[MCP Inspector](https://glama.ai/mcp/inspector) before installing it.
 
 ### MCP server (any client)
 
