@@ -7,7 +7,7 @@ argument-hint: [what social data you need]
 allowed-tools: Bash(insightsocial search:*) Bash(insightsocial list:*) Bash(insightsocial describe:*) Bash(insightsocial view:*) Bash(insightsocial credits:*)
 metadata:
   author: InsightSocial
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # InsightSocial API - agent onboarding
@@ -56,7 +56,7 @@ It opens a sign-in page in your human's browser and prints a short code; they ty
 
 Otherwise read it from the `INSIGHTSOCIAL_API_KEY` environment variable. If neither works, ask your human to create a key at https://www.insightsocial.app/portal/api/keys?utm_source=agent-skill and put it in the environment, or pass it to `insightsocial login --api-key`. Never print it, never put it in a URL, never commit it.
 
-Every new account gets **10 free calls**, once: any call that would be charged and whose hold is 100 credits or less comes back with `free_call: true` and `credits_used: 0`. After that, the free plan carries 500 credits a month and Pro carries 10,000; packs top up and never expire (https://www.insightsocial.app/pricing?utm_source=agent-skill). One balance covers API calls and InsightSocial exports.
+Every new account gets **10 free calls**, once: any call that would be charged and whose hold is 100 credits or less comes back with `free_call: true` and `credits_used: 0`. After that, every API call spends credits. The free plan carries 500 credits a month, one pool shared with InsightSocial extension exports. Pro carries 10,000 API credits a month, separate from its unlimited extension exports. Packs top up and never expire (https://www.insightsocial.app/pricing?utm_source=agent-skill).
 
 ## 2. Interfaces
 
