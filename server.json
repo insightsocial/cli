@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.insightsocial/insightsocial",
   "title": "InsightSocial",
-  "description": "Live public data from TikTok, LinkedIn, YouTube, X, GitHub and 56 more platforms, via one key.",
+  "description": "Live public data from TikTok, LinkedIn, YouTube, X, Amazon and 101 more platforms, via one key.",
   "version": "0.4.0",
   "websiteUrl": "https://www.insightsocial.app/docs",
   "repository": {

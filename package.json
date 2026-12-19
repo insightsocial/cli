@@ -1,7 +1,7 @@
 {
   "name": "insightsocial",
   "version": "0.4.0",
-  "description": "Official CLI and MCP server for the InsightSocial API: 930+ public data endpoints across 61 platforms (TikTok, LinkedIn, YouTube, X, Reddit, GitHub, Hacker News, Amazon, the App Store, Yahoo Finance and more) behind one key.",
+  "description": "Official CLI and MCP server for the InsightSocial API: 1,200+ public data endpoints across 106 platforms (TikTok, LinkedIn, YouTube, X, Reddit, Amazon, Google Play, the App Store, Trustpilot, Yelp, GitHub, Yahoo Finance and more) behind one key.",
   "mcpName": "app.insightsocial/insightsocial",
   "type": "module",
   "bin": {
